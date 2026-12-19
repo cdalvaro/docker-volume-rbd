@@ -155,6 +155,8 @@ def create(name, opts):
         except Exception as e:  # OSError too
             # Still mapped, with the lock: record it for the janitor, as after a failed Mount cleanup. No rbd rm: it
             # fails on our own watcher, and mkfs may well have finished (a retried Create then finds the image).
+            if failure:  # the unmap error is what gets returned: keep the original cause in the journal
+                log(f'{name}: create failed: {failure}')
             log(f'{name}: cleanup failed: {e}')
             state[name] = []
             save()

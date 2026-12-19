@@ -255,6 +255,18 @@ for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate 
     assert call('VolumeDriver.Create', Name='c1') == {} and db()['images']['c1'] == 'ext4'
     db(lambda d: d['images'].pop('c1'))
 
+# when the map (or mkfs) fails and the cleanup fails too, the original cause still reaches the journal
+logged, real_log = [], p.log
+p.log, p.unmap = (lambda *m: logged.append(' '.join(map(str, m)))), broken_unmap
+try:
+    err('VolumeDriver.Create', Name='race4')
+finally:
+    p.log, p.unmap = real_log, real_unmap
+assert any('race4' in l and 'timed out' in l for l in logged), logged
+p.sweep()
+assert 'race4' not in db()['maps'] and 'race4' not in p.state
+db(lambda d: d['images'].pop('race4'))
+
 # a busy umount keeps the mapping (and the lock); a later mount reuses it
 call('VolumeDriver.Mount', Name='v1', ID='E')
 db(lambda d: d['busy'].append(mp))
