@@ -129,6 +129,7 @@ def release(name, dl):
                 raise
     unmap(name, dl)
     state.pop(name, None)
+    unreleased.discard(name)  # released by any path: sweep() complains again the next time it gets stuck
     save()
     with contextlib.suppress(OSError):
         os.rmdir(mountpoint(name))
@@ -179,7 +180,7 @@ def mount(name, mount_id):
         except Exception:
             try:
                 release(name, deadline())  # also unmounts: a mount(2) that timed out may still have completed
-            except Error as e:
+            except Exception as e:  # OSError too: fork/exec fails on the loaded node where the timeout happened
                 log(f'{name}: cleanup failed: {e}')
                 state[name] = []  # still mapped: the next Mount adopts or releases it, and so does the janitor
                 save()

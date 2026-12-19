@@ -221,6 +221,23 @@ assert 'timed out' in err('VolumeDriver.Create', Name='race2')
 assert 'race2' not in db()['maps'] and 'race2' not in db()['images']
 db(lambda d: d['images'].pop('race1'))
 
+# a cleanup that fails after a failed Mount is recorded, so sweep() finishes it later, whatever the failure:
+# fork/exec errors (ENOMEM, EAGAIN) raise OSError, not Error
+real_unmap = p.unmap
+db(lambda d: d['images'].update(race3='ext4'))
+for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate memory')):
+    def broken_unmap(name, dl, failure=failure):
+        raise failure
+    p.unmap = broken_unmap
+    try:
+        err('VolumeDriver.Mount', Name='race3', ID='S')
+    finally:
+        p.unmap = real_unmap
+    assert 'race3' in db()['maps'] and p.state.get('race3') == [], failure
+    p.sweep()
+    assert 'race3' not in db()['maps'] and 'race3' not in p.state, failure
+db(lambda d: d['images'].pop('race3'))
+
 # a busy umount keeps the mapping (and the lock); a later mount reuses it
 call('VolumeDriver.Mount', Name='v1', ID='E')
 db(lambda d: d['busy'].append(mp))
@@ -294,6 +311,17 @@ assert 'v1' in db()['maps'] and p.state == {'v1': ['Q']}
 db(lambda d: d['pins'].clear())  # dockerd restarted and killed the container: no Unmount follows
 p.sweep()
 assert db()['maps'] == {} and p.state == {}
+
+# a volume released outside sweep() is forgotten by it, so the next time it gets stuck it is logged again
+call('VolumeDriver.Mount', Name='v1', ID='T')
+db(lambda d: d['busy'].append(mp))
+assert 'busy' in err('VolumeDriver.Unmount', Name='v1', ID='T')
+p.sweep()
+assert 'v1' in p.unreleased
+db(lambda d: d['busy'].clear())
+call('VolumeDriver.Mount', Name='v1', ID='U')  # adopts the leftover mapping
+assert call('VolumeDriver.Unmount', Name='v1', ID='U') == {} and p.state == {}
+assert 'v1' not in p.unreleased
 
 # restart: stray mappings are released, live mounts are kept
 db(lambda d: d['maps'].update(stray='/dev/rbd90', live='/dev/rbd91') or d['mounts'].update({os.path.join(p.ROOT, 'live'): '/dev/rbd91'}))
