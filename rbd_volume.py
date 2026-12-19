@@ -196,10 +196,9 @@ def unmount(name, mount_id):
             return
         if mount_id in ids:
             ids.remove(mount_id)
-        if ids:
-            save()
-            return
-        release(name, deadline())
+            save()  # before release(): if it fails, a restart must not bring this ID back and pin the volume
+        if not ids:
+            release(name, deadline())
 
 
 def path(name):

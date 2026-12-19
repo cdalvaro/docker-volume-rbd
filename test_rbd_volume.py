@@ -277,6 +277,11 @@ db(lambda d: d['busy'].append(mp))
 assert 'busy' in err('VolumeDriver.Unmount', Name='v1', ID='P')
 p.sweep()
 assert 'v1' in db()['maps']
+# the dropped ID is saved at once: a plugin restart before sweep() must not bring it back
+assert json.load(open(p.STATE)).get('v1') == []
+p.state.clear()
+p.reconcile()
+assert p.state == {'v1': []}
 db(lambda d: d['busy'].clear())
 p.sweep()
 assert db()['maps'] == {} and p.state == {}
