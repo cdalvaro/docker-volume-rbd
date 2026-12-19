@@ -11,7 +11,7 @@ one node at a time.
 - `config.json`: the plugin manifest (mounts, capabilities, settings).
 - `Dockerfile`: the rootfs (official Ceph client from download.ceph.com).
 - `test_rbd_volume.py`: the hermetic test.
-- `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `v*` tags publish
+- `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `vX.Y.Z` tags publish
   per-architecture plugins to GHCR.
 
 ## Invariants: do not break these
@@ -25,14 +25,25 @@ one node at a time.
 4. **Clean up a failed `map` as well as a failed mount.** A map can time out after the kernel has already
    created the device. Unmapping by spec in the error path prevents an orphan mapping that would hold the
    lock forever.
-5. **Bound everything under dockerd's 30 s plugin timeout.** Every subprocess takes a deadline (`DEADLINE`);
-   Ceph calls carry 10 s timeouts. A blocked plugin blocks Docker.
+5. **Never report a mount that dockerd has stopped waiting for.** Its limit is 30 s after `docker plugin enable`
+   and 1 to 2 minutes after an install or a daemon restart. Every subprocess takes a deadline (`DEADLINE`, one per
+   `Mount`, lock wait included); Ceph calls carry 10 s timeouts. `mount(2)` and `umount(2)` cannot be interrupted:
+   after a timeout, look at what actually happened. A `Mount` whose answer cannot be delivered is undone.
 6. **Fail closed.** If unmount or unmap fails, return the error and keep the state. The volume stays
-   unavailable on other nodes, which is correct; pretending it was released is not.
+   unavailable on other nodes, which is correct; pretending it was released is not. dockerd never retries an
+   `Unmount`, so `sweep()` does: it only ever runs `umount` and `rbd unmap` without force. The kernel refuses the
+   `unmap` while a container still uses the volume. It does not refuse the `umount`: the container has its own
+   bind mount, so only the host-side mount goes away and the mapping (and the lock) stay until it stops.
 7. **`Remove` moves images to the RBD trash** (7-day expiry) and treats "not found" as success: every node
    keeps its own reference to drop.
 8. **Bind `/dev` and `/sys` non-recursively with `private` propagation** in `config.json`. A recursive or shared
    bind replicated host mounts on every enable (tens of thousands of them) and starved a node.
+9. **One state entry per `Mount`, duplicates included.** dockerd repeats a running container's mount ID
+   (`docker cp`) and sends one `Unmount` per `Mount`. A set would unmount the volume under the container.
+10. **A call that answers with an error leaves nothing mounted or mapped**, or records it so that the next `Mount`
+    and `sweep()` can finish the job. dockerd only unmounts what it was told is mounted.
+11. **Listen on the socket before any slow startup work.** dockerd disables a plugin whose socket does not accept
+    a connection within about 10 s of starting it; `reconcile()` runs after the socket exists.
 
 ## Change rules
 
@@ -44,7 +55,7 @@ one node at a time.
 
 ## Testing
 
-- Always run `python3 -I test_rbd_volume.py` (no root, no Ceph). It must print `ok`.
+- Always run `python3 -I test_rbd_volume.py` (no root, no Ceph, about 10 s). It must print `ok`.
 - A live test needs a test pool or namespace that holds no real data. Record the host's
   `wc -l /proc/1/mountinfo` before and after every plugin enable, disable, restart or kill, and stop if it
   grows. Remove test volumes, plugins and blocklist entries afterwards.
@@ -52,4 +63,4 @@ one node at a time.
 ## Releases
 
 Semantic versioning. Push a `vX.Y.Z` tag (or `vX.Y.Z-rc.N`) and CI builds and pushes
-`ghcr.io/<owner>/docker-volume-rbd:X.Y.Z-amd64` and `-arm64`. Only final releases also move `latest-<arch>`.
+`ghcr.io/<owner>/docker-volume-rbd:X.Y.Z-amd64` and `-arm64`. There is no `latest` tag: users pin a version.
