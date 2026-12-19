@@ -35,6 +35,7 @@ if tool == 'rbd':
         if name in db['images']: done(17, err='exists')
         db['images'][name] = None; done()
     if a[0] == 'rm':
+        if name in db['maps']: done(16, err='image still has watchers')  # as on a real cluster: our own lock
         db['images'].pop(name, None); done()
     if a[0] == 'ls':
         done(out=json.dumps(sorted(db['images'])))
@@ -237,6 +238,22 @@ for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate 
     p.sweep()
     assert 'race3' not in db()['maps'] and 'race3' not in p.state, failure
 db(lambda d: d['images'].pop('race3'))
+
+# the same for Create: the mapping (and its lock) is recorded for sweep(), and the formatted image stays, so a
+# retried Create finds it
+for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate memory')):
+    def broken_unmap(name, dl, failure=failure):
+        raise failure
+    p.unmap = broken_unmap
+    try:
+        err('VolumeDriver.Create', Name='c1')
+    finally:
+        p.unmap = real_unmap
+    assert db()['images'].get('c1') == 'ext4' and 'c1' in db()['maps'] and p.state.get('c1') == [], failure
+    p.sweep()
+    assert 'c1' not in db()['maps'] and 'c1' not in p.state, failure
+    assert call('VolumeDriver.Create', Name='c1') == {} and db()['images']['c1'] == 'ext4'
+    db(lambda d: d['images'].pop('c1'))
 
 # a busy umount keeps the mapping (and the lock); a later mount reuses it
 call('VolumeDriver.Mount', Name='v1', ID='E')

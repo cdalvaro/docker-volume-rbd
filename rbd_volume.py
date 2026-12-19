@@ -145,14 +145,23 @@ def create(name, opts):
             return
         if rbd('create', '--size', size, spec(name), deadline=dl, ok=(0, 17)).returncode == 17:
             return  # EEXIST: another node won the race; never format it
+        failure = None
         try:
-            try:
-                run([*MKFS, map_image(name, dl)], dl)
-            finally:
-                unmap(name, deadline())  # also when map timed out after the kernel created the device
-        except Exception:
-            rbd('rm', spec(name), deadline=deadline(), ok=(0, 2))  # only the image created above
+            run([*MKFS, map_image(name, dl)], dl)
+        except Exception as e:
+            failure = e
+        try:
+            unmap(name, deadline())  # also when map timed out after the kernel created the device
+        except Exception as e:  # OSError too
+            # Still mapped, with the lock: record it for the janitor, as after a failed Mount cleanup. No rbd rm: it
+            # fails on our own watcher, and mkfs may well have finished (a retried Create then finds the image).
+            log(f'{name}: cleanup failed: {e}')
+            state[name] = []
+            save()
             raise
+        if failure:
+            rbd('rm', spec(name), deadline=deadline(), ok=(0, 2))  # only the image created above
+            raise failure
 
 
 def mount(name, mount_id):
