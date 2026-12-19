@@ -31,8 +31,9 @@ one node at a time.
    after a timeout, look at what actually happened. A `Mount` whose answer cannot be delivered is undone.
 6. **Fail closed.** If unmount or unmap fails, return the error and keep the state. The volume stays
    unavailable on other nodes, which is correct; pretending it was released is not. dockerd never retries an
-   `Unmount`, so `sweep()` does: it only ever runs `umount` and `rbd unmap` without force, which the kernel
-   refuses while a container still uses the volume.
+   `Unmount`, so `sweep()` does: it only ever runs `umount` and `rbd unmap` without force. The kernel refuses the
+   `unmap` while a container still uses the volume. It does not refuse the `umount`: the container has its own
+   bind mount, so only the host-side mount goes away and the mapping (and the lock) stay until it stops.
 7. **`Remove` moves images to the RBD trash** (7-day expiry) and treats "not found" as success: every node
    keeps its own reference to drop.
 8. **Bind `/dev` and `/sys` non-recursively with `private` propagation** in `config.json`. A recursive or shared

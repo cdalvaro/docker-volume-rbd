@@ -3,7 +3,7 @@ name: release
 on:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']  # X.Y.Z and X.Y.Z-rc.N, not v1.0.0foo
   pull_request:
 
 permissions:
