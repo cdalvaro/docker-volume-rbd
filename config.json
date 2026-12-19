@@ -1,0 +1,20 @@
+{
+  "description": "Ceph RBD volumes, mounted by one node at a time (krbd exclusive lock)",
+  "documentation": "https://github.com/cdalvaro/docker-volume-rbd",
+  "entrypoint": ["/usr/bin/python3", "-I", "/rbd_volume.py"],
+  "workdir": "/",
+  "interface": {"types": ["docker.volumedriver/1.0"], "socket": "rbd.sock"},
+  "network": {"type": "host"},
+  "propagatedmount": "/mnt/volumes",
+  "linux": {"capabilities": ["CAP_SYS_ADMIN"], "allowAllDevices": true},
+  "mounts": [
+    {"source": "/dev", "destination": "/dev", "type": "bind", "options": ["bind", "private"]},
+    {"source": "/sys", "destination": "/sys", "type": "bind", "options": ["bind", "private"]},
+    {"name": "ceph", "source": "/etc/ceph", "destination": "/etc/ceph", "type": "bind", "options": ["bind", "private", "ro"], "settable": ["source"]}
+  ],
+  "env": [
+    {"name": "RBD_USER", "settable": ["value"], "value": "docker-rbd"},
+    {"name": "RBD_POOL", "settable": ["value"], "value": "rbd"},
+    {"name": "RBD_NAMESPACE", "settable": ["value"], "value": "docker"}
+  ]
+}
