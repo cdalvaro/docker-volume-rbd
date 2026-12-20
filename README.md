@@ -85,6 +85,12 @@ volumes:
 
 Or by hand: `docker volume create -d rbd -o size=10G data`.
 
+Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so the service gets everything the
+filesystem has. ext4's own metadata and journal still take 2 to 5 % of `size`, more on small volumes: a 10G
+volume offers 9.7G. Volumes created by a release candidate keep the reserve. To remove it without unmounting, run
+`tune2fs -m 0 "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volume>)"` on the node that has
+the volume mounted.
+
 ## Operations
 
 - **Upgrade the plugin:** Docker only upgrades a disabled plugin, and refuses to disable it while the node knows

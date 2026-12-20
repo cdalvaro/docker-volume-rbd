@@ -181,7 +181,7 @@ assert db()['images'] == {'v1': 'ext4'} and db()['maps'] == {}
 assert call('VolumeDriver.Create', Name='v1') == {} and n_calls('mkfs.ext4') == 1
 assert call('VolumeDriver.Get', Name='v1') == {'Volume': {'Name': 'v1', 'Mountpoint': ''}}
 assert call('VolumeDriver.Path', Name='v1') == {'Mountpoint': ''}
-assert ['mkfs.ext4', '-q', '-E', 'nodiscard', '-e', 'remount-ro', '/dev/rbd0'] in db()['calls']
+assert ['mkfs.ext4', '-q', '-m', '0', '-E', 'nodiscard', '-e', 'remount-ro', '/dev/rbd0'] in db()['calls']
 
 # another node creates the image between our `rbd info` and `rbd create`: it is theirs, never formatted here
 db(lambda d: d['images'].update(late1='theirs'))
