@@ -28,6 +28,11 @@ Median of three rounds, with the minimum and maximum in brackets.
 | Delete 10,000 files (ms) | 3469 (3109–3923) | 221 (214–227) | 366 (360–368) | 196 (192–204) |
 | SQLite commits/s | 383 (373–402) | 533 (517–540) | 576 (557–576) | 178 (176–182) |
 
+![Bar charts of the twelve results, one panel per test, with a bar per target](results-2026-12-20.svg)
+
+Each bar is the median of three rounds, and its whisker runs from the minimum to the maximum. For throughput, IOPS
+and commits, a longer bar is better; for latencies and times, a shorter one.
+
 A difference counts only when the two ranges do not overlap. With three rounds, a range is a guide, not a
 confidence interval.
 
@@ -127,7 +132,7 @@ is mapped and that the host has the same number of mounts as before.
 |---|---|
 | [`setup.sh`](setup.sh) | Creates and formats the targets and starts the container (host) |
 | [`inner.sh`](inner.sh) | Prefills and runs the three rounds, writing `results.tsv` (container) |
-| [`aggregate.py`](aggregate.py) | Turns `results.tsv` into the table above; with no argument it checks itself |
+| [`aggregate.py`](aggregate.py) | Turns `results.tsv` into the table above, and with `--charts` into the charts; with no argument it checks itself |
 | [`cleanup.sh`](cleanup.sh) | Removes everything `setup.sh` created, including the ext4 volume from the trash (host) |
 
 Each line of `results.tsv` is one round, target and test: for fio, MiB/s, IOPS, p50 and p99 latency, and

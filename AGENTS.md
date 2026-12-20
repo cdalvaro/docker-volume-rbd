@@ -14,7 +14,7 @@ one node at a time.
 - `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `vX.Y.Z` tags publish
   per-architecture plugins to GHCR.
 - `README.md` and `README.es.md`: the user documentation, in English and Spanish.
-- `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, and its own README in both languages).
+- `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, charts, and its own README in both languages).
 - `social/`: the README banner, in light and dark variants, and the repository's social preview card
   (`social-card.svg`, rendered to the 1280×640 `social-card.png` that is uploaded in the repository settings).
 
@@ -59,7 +59,7 @@ one node at a time.
 - User documentation exists in English and Spanish (`README.md`/`README.es.md`, `benchmark/README.md`/
   `benchmark/README.es.md`). Change both languages in the same pull request. This file stays in English only.
 - Benchmark numbers come from a real run: never edit them by hand. Rerun it and replace the raw results file,
-  then regenerate the tables with `benchmark/aggregate.py`.
+  then regenerate the tables and the charts (`--charts`) with `benchmark/aggregate.py`.
 
 ## Testing
 

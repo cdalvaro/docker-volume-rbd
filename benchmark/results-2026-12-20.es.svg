@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580" role="img">
+<title>CephFS frente a volúmenes RBD: mediana de tres rondas, bigotes del mínimo al máximo</title>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#1f2328}
+.m{fill:#59636e;font-variant-numeric:tabular-nums}.card{fill:#f6f8fa;stroke:#d1d9e0}.w{fill:none;stroke:#1f2328}
+.cephfs{fill:#0969da}.ext4{fill:#cf222e}.xfs{fill:#1a7f37}.btrfs{fill:#8250df}
+@media (prefers-color-scheme:dark){text{fill:#f0f6fc}.m{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}
+.w{stroke:#f0f6fc}.cephfs{fill:#4493f8}.ext4{fill:#ff7b72}.xfs{fill:#3fb950}.btrfs{fill:#a371f7}}
+</style>
+<g transform="translate(0 0)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Escritura secuencial 1M QD16 (MiB/s)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 300 (297–300)</title><rect class="cephfs" x="64" y="38" width="195.9" height="12" rx="2"/><path class="w" d="M258.3 44H260.0M258.3 40v8M260.0 40v8"/><text class="m" x="265.0" y="48" font-size="11">300</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 292 (291–293)</title><rect class="ext4" x="64" y="60" width="190.5" height="12" rx="2"/><path class="w" d="M254.3 66H255.4M254.3 62v8M255.4 62v8"/><text class="m" x="260.4" y="70" font-size="11">292</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 297 (294–297)</title><rect class="xfs" x="64" y="82" width="193.7" height="12" rx="2"/><path class="w" d="M256.2 88H257.9M256.2 84v8M257.9 84v8"/><text class="m" x="262.9" y="92" font-size="11">297</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 95 (86–235)</title><rect class="btrfs" x="64" y="104" width="61.9" height="12" rx="2"/><path class="w" d="M120.3 110H217.7M120.3 106v8M217.7 106v8"/><text class="m" x="222.7" y="114" font-size="11">95</text></g>
+</g>
+<g transform="translate(324 0)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Lectura secuencial 1M QD16 (MiB/s)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 469 (468–469)</title><rect class="cephfs" x="64" y="38" width="196.0" height="12" rx="2"/><path class="w" d="M259.9 44H260.0M259.9 40v8M260.0 40v8"/><text class="m" x="265.0" y="48" font-size="11">469</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 406 (406–406)</title><rect class="ext4" x="64" y="60" width="169.8" height="12" rx="2"/><path class="w" d="M233.7 66H233.8M233.7 62v8M233.8 62v8"/><text class="m" x="238.8" y="70" font-size="11">406</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 408 (407–408)</title><rect class="xfs" x="64" y="82" width="170.5" height="12" rx="2"/><path class="w" d="M234.3 88H234.5M234.3 84v8M234.5 84v8"/><text class="m" x="239.5" y="92" font-size="11">408</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 329 (327–407)</title><rect class="btrfs" x="64" y="104" width="137.6" height="12" rx="2"/><path class="w" d="M200.7 110H234.0M200.7 106v8M234.0 106v8"/><text class="m" x="239.0" y="114" font-size="11">329</text></g>
+</g>
+<g transform="translate(648 0)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Escritura aleatoria 4k QD16 (IOPS)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 5242 (5231–5455)</title><rect class="cephfs" x="64" y="38" width="181.5" height="12" rx="2"/><path class="w" d="M245.1 44H252.8M245.1 40v8M252.8 40v8"/><text class="m" x="257.8" y="48" font-size="11">5242</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 4925 (4552–5509)</title><rect class="ext4" x="64" y="60" width="170.5" height="12" rx="2"/><path class="w" d="M221.6 66H254.7M221.6 62v8M254.7 62v8"/><text class="m" x="259.7" y="70" font-size="11">4925</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 5272 (5244–5662)</title><rect class="xfs" x="64" y="82" width="182.5" height="12" rx="2"/><path class="w" d="M245.5 88H260.0M245.5 84v8M260.0 84v8"/><text class="m" x="265.0" y="92" font-size="11">5272</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 2758 (1820–4722)</title><rect class="btrfs" x="64" y="104" width="95.5" height="12" rx="2"/><path class="w" d="M127.0 110H227.5M127.0 106v8M227.5 106v8"/><text class="m" x="232.5" y="114" font-size="11">2758</text></g>
+</g>
+<g transform="translate(0 148)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Escritura aleatoria 4k QD16, p99 (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 8.16 (7.57–9.24)</title><rect class="cephfs" x="64" y="38" width="58.9" height="12" rx="2"/><path class="w" d="M118.7 44H130.8M118.7 40v8M130.8 40v8"/><text class="m" x="135.8" y="48" font-size="11">8.16</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 9.2 (7.2–10.8)</title><rect class="ext4" x="64" y="60" width="66.8" height="12" rx="2"/><path class="w" d="M116.3 66H142.1M116.3 62v8M142.1 62v8"/><text class="m" x="147.1" y="70" font-size="11">9.2</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 7.90 (7.11–8.45)</title><rect class="xfs" x="64" y="82" width="57.0" height="12" rx="2"/><path class="w" d="M115.4 88H125.1M115.4 84v8M125.1 84v8"/><text class="m" x="130.1" y="92" font-size="11">7.90</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 17.2 (8.2–27.1)</title><rect class="btrfs" x="64" y="104" width="124.0" height="12" rx="2"/><path class="w" d="M122.9 110H260.0M122.9 106v8M260.0 106v8"/><text class="m" x="265.0" y="114" font-size="11">17.2</text></g>
+</g>
+<g transform="translate(324 148)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Lectura aleatoria 4k QD16 (IOPS)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 25178 (23301–26709)</title><rect class="cephfs" x="64" y="38" width="184.8" height="12" rx="2"/><path class="w" d="M235.0 44H260.0M235.0 40v8M260.0 40v8"/><text class="m" x="265.0" y="48" font-size="11">25178</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 20272 (20269–21809)</title><rect class="ext4" x="64" y="60" width="148.8" height="12" rx="2"/><path class="w" d="M212.7 66H224.0M212.7 62v8M224.0 62v8"/><text class="m" x="229.0" y="70" font-size="11">20272</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 20683 (20174–20694)</title><rect class="xfs" x="64" y="82" width="151.8" height="12" rx="2"/><path class="w" d="M212.0 88H215.9M212.0 84v8M215.9 84v8"/><text class="m" x="220.9" y="92" font-size="11">20683</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 15561 (9876–17353)</title><rect class="btrfs" x="64" y="104" width="114.2" height="12" rx="2"/><path class="w" d="M136.5 110H191.3M136.5 106v8M191.3 106v8"/><text class="m" x="196.3" y="114" font-size="11">15561</text></g>
+</g>
+<g transform="translate(648 148)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Lectura aleatoria 4k QD16, p99 (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 1.58 (1.38–1.65)</title><rect class="cephfs" x="64" y="38" width="80.5" height="12" rx="2"/><path class="w" d="M134.5 44H147.8M134.5 40v8M147.8 40v8"/><text class="m" x="152.8" y="48" font-size="11">1.58</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 1.99 (1.56–2.01)</title><rect class="ext4" x="64" y="60" width="101.3" height="12" rx="2"/><path class="w" d="M143.7 66H166.2M143.7 62v8M166.2 62v8"/><text class="m" x="171.2" y="70" font-size="11">1.99</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 1.84 (1.81–1.89)</title><rect class="xfs" x="64" y="82" width="93.8" height="12" rx="2"/><path class="w" d="M156.2 88H160.3M156.2 84v8M160.3 84v8"/><text class="m" x="165.3" y="92" font-size="11">1.84</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 3.03 (2.90–3.85)</title><rect class="btrfs" x="64" y="104" width="154.3" height="12" rx="2"/><path class="w" d="M211.6 110H260.0M211.6 106v8M260.0 106v8"/><text class="m" x="265.0" y="114" font-size="11">3.03</text></g>
+</g>
+<g transform="translate(0 296)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Escritura 4k + fdatasync QD1 (IOPS)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 851 (821–879)</title><rect class="cephfs" x="64" y="38" width="188.3" height="12" rx="2"/><path class="w" d="M245.6 44H258.6M245.6 40v8M258.6 40v8"/><text class="m" x="263.6" y="48" font-size="11">851</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 828 (810–871)</title><rect class="ext4" x="64" y="60" width="183.2" height="12" rx="2"/><path class="w" d="M243.3 66H256.8M243.3 62v8M256.8 62v8"/><text class="m" x="261.8" y="70" font-size="11">828</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 865 (726–886)</title><rect class="xfs" x="64" y="82" width="191.4" height="12" rx="2"/><path class="w" d="M224.5 88H260.0M224.5 84v8M260.0 84v8"/><text class="m" x="265.0" y="92" font-size="11">865</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 172 (170–179)</title><rect class="btrfs" x="64" y="104" width="38.1" height="12" rx="2"/><path class="w" d="M101.5 110H103.6M101.5 106v8M103.6 106v8"/><text class="m" x="108.6" y="114" font-size="11">172</text></g>
+</g>
+<g transform="translate(324 296)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">fdatasync p50 (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 1.16 (1.12–1.20)</title><rect class="cephfs" x="64" y="38" width="42.9" height="12" rx="2"/><path class="w" d="M105.7 44H108.7M105.7 40v8M108.7 40v8"/><text class="m" x="113.7" y="48" font-size="11">1.16</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 1.17 (1.12–1.17)</title><rect class="ext4" x="64" y="60" width="43.5" height="12" rx="2"/><path class="w" d="M105.7 66H107.5M105.7 62v8M107.5 62v8"/><text class="m" x="112.5" y="70" font-size="11">1.17</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 1.12 (1.11–1.17)</title><rect class="xfs" x="64" y="82" width="41.7" height="12" rx="2"/><path class="w" d="M105.1 88H107.5M105.1 84v8M107.5 84v8"/><text class="m" x="112.5" y="92" font-size="11">1.12</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 5.14 (5.01–5.28)</title><rect class="btrfs" x="64" y="104" width="191.1" height="12" rx="2"/><path class="w" d="M250.3 110H260.0M250.3 106v8M260.0 106v8"/><text class="m" x="265.0" y="114" font-size="11">5.14</text></g>
+</g>
+<g transform="translate(648 296)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">fdatasync p99 (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 2.54 (2.51–2.77)</title><rect class="cephfs" x="64" y="38" width="43.9" height="12" rx="2"/><path class="w" d="M107.3 44H111.9M107.3 40v8M111.9 40v8"/><text class="m" x="116.9" y="48" font-size="11">2.54</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 2.80 (2.34–3.13)</title><rect class="ext4" x="64" y="60" width="48.4" height="12" rx="2"/><path class="w" d="M104.5 66H118.1M104.5 62v8M118.1 62v8"/><text class="m" x="123.1" y="70" font-size="11">2.80</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 2.57 (2.31–5.54)</title><rect class="xfs" x="64" y="82" width="44.5" height="12" rx="2"/><path class="w" d="M103.9 88H159.7M103.9 84v8M159.7 84v8"/><text class="m" x="164.7" y="92" font-size="11">2.57</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 9.9 (9.0–11.3)</title><rect class="btrfs" x="64" y="104" width="171.1" height="12" rx="2"/><path class="w" d="M219.2 110H260.0M219.2 106v8M260.0 106v8"/><text class="m" x="265.0" y="114" font-size="11">9.9</text></g>
+</g>
+<g transform="translate(0 444)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Crear 10 000 ficheros (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 4351 (4039–4690)</title><rect class="cephfs" x="64" y="38" width="181.8" height="12" rx="2"/><path class="w" d="M232.8 44H260.0M232.8 40v8M260.0 40v8"/><text class="m" x="265.0" y="48" font-size="11">4351</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 730 (728–918)</title><rect class="ext4" x="64" y="60" width="30.5" height="12" rx="2"/><path class="w" d="M94.4 66H102.4M94.4 62v8M102.4 62v8"/><text class="m" x="107.4" y="70" font-size="11">730</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 718 (710–718)</title><rect class="xfs" x="64" y="82" width="30.0" height="12" rx="2"/><path class="w" d="M93.7 88H94.0M93.7 84v8M94.0 84v8"/><text class="m" x="99.0" y="92" font-size="11">718</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 491 (470–495)</title><rect class="btrfs" x="64" y="104" width="20.5" height="12" rx="2"/><path class="w" d="M83.6 110H84.7M83.6 106v8M84.7 106v8"/><text class="m" x="89.7" y="114" font-size="11">491</text></g>
+</g>
+<g transform="translate(324 444)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Borrar 10 000 ficheros (ms)</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 3469 (3109–3923)</title><rect class="cephfs" x="64" y="38" width="173.3" height="12" rx="2"/><path class="w" d="M219.3 44H260.0M219.3 40v8M260.0 40v8"/><text class="m" x="265.0" y="48" font-size="11">3469</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 221 (214–227)</title><rect class="ext4" x="64" y="60" width="11.0" height="12" rx="2"/><path class="w" d="M74.7 66H75.3M74.7 62v8M75.3 62v8"/><text class="m" x="80.3" y="70" font-size="11">221</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 366 (360–368)</title><rect class="xfs" x="64" y="82" width="18.3" height="12" rx="2"/><path class="w" d="M82.0 88H82.4M82.0 84v8M82.4 84v8"/><text class="m" x="87.4" y="92" font-size="11">366</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 196 (192–204)</title><rect class="btrfs" x="64" y="104" width="9.8" height="12" rx="2"/><path class="w" d="M73.6 110H74.2M73.6 106v8M74.2 106v8"/><text class="m" x="79.2" y="114" font-size="11">196</text></g>
+</g>
+<g transform="translate(648 444)">
+<rect class="card" x="0.5" y="0.5" width="311" height="135" rx="8"/>
+<text x="12" y="24" font-size="13" font-weight="600">Commits de SQLite por segundo</text>
+<text x="12" y="48" font-size="12">CephFS</text>
+<g><title>CephFS: 383 (373–402)</title><rect class="cephfs" x="64" y="38" width="130.3" height="12" rx="2"/><path class="w" d="M190.9 44H200.8M190.9 40v8M200.8 40v8"/><text class="m" x="205.8" y="48" font-size="11">383</text></g>
+<text x="12" y="70" font-size="12">ext4</text>
+<g><title>ext4: 533 (517–540)</title><rect class="ext4" x="64" y="60" width="181.4" height="12" rx="2"/><path class="w" d="M239.9 66H247.8M239.9 62v8M247.8 62v8"/><text class="m" x="252.8" y="70" font-size="11">533</text></g>
+<text x="12" y="92" font-size="12">XFS</text>
+<g><title>XFS: 576 (557–576)</title><rect class="xfs" x="64" y="82" width="196.0" height="12" rx="2"/><path class="w" d="M253.5 88H260.0M253.5 84v8M260.0 84v8"/><text class="m" x="265.0" y="92" font-size="11">576</text></g>
+<text x="12" y="114" font-size="12">Btrfs</text>
+<g><title>Btrfs: 178 (176–182)</title><rect class="btrfs" x="64" y="104" width="60.6" height="12" rx="2"/><path class="w" d="M123.9 110H125.9M123.9 106v8M125.9 106v8"/><text class="m" x="130.9" y="114" font-size="11">178</text></g>
+</g>
+</svg>

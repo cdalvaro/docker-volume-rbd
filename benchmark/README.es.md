@@ -28,6 +28,11 @@ Mediana de tres rondas, con el mínimo y el máximo entre paréntesis.
 | Borrar 10 000 ficheros (ms) | 3469 (3109–3923) | 221 (214–227) | 366 (360–368) | 196 (192–204) |
 | Commits de SQLite por segundo | 383 (373–402) | 533 (517–540) | 576 (557–576) | 178 (176–182) |
 
+![Gráficos de barras de los doce resultados, un panel por prueba con una barra por destino](results-2026-12-20.es.svg)
+
+Cada barra es la mediana de tres rondas, y su bigote va del mínimo al máximo. En caudal, IOPS y commits, cuanto más
+larga mejor; en latencias y tiempos, cuanto más corta.
+
 Los decimales usan punto, como los genera [`aggregate.py`](aggregate.py). Una diferencia solo cuenta si los dos
 rangos no se solapan. Con tres rondas, un rango orienta, pero no es un intervalo de confianza.
 
@@ -130,7 +135,7 @@ no queda nada mapeado y que el host tiene el mismo número de montajes que antes
 |---|---|
 | [`setup.sh`](setup.sh) | Crea y formatea los destinos y arranca el contenedor (host) |
 | [`inner.sh`](inner.sh) | Hace el relleno previo y las tres rondas, y escribe `results.tsv` (contenedor) |
-| [`aggregate.py`](aggregate.py) | Convierte `results.tsv` en la tabla de arriba; sin argumentos, se comprueba a sí mismo |
+| [`aggregate.py`](aggregate.py) | Convierte `results.tsv` en la tabla de arriba, y con `--charts` en los gráficos; sin argumentos, se comprueba a sí mismo |
 | [`cleanup.sh`](cleanup.sh) | Borra todo lo que creó `setup.sh`, incluido el volumen ext4 de la papelera (host) |
 
 Cada línea de `results.tsv` es una ronda, un destino y una prueba: en fio, MiB/s, IOPS, latencia p50 y p99, y
