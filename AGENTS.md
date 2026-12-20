@@ -15,7 +15,8 @@ one node at a time.
   per-architecture plugins to GHCR.
 - `README.md` and `README.es.md`: the user documentation, in English and Spanish.
 - `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, and its own README in both languages).
-- `social/`: the README banner, in light and dark variants.
+- `social/`: the README banner, in light and dark variants, and the repository's social preview card
+  (`social-card.svg`, rendered to the 1280×640 `social-card.png` that is uploaded in the repository settings).
 
 ## Invariants: do not break these
 
