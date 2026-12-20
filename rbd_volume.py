@@ -28,7 +28,7 @@ SOCKET = '/run/docker/plugins/rbd.sock'
 DEADLINE = 25  # dockerd abandons a call after 30 s once enabled with `docker plugin enable` (1-2 min otherwise)
 JANITOR = 60  # seconds between attempts to release what dockerd will never ask us to release
 VALID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
-MKFS = ['mkfs.ext4', '-q', '-E', 'nodiscard', '-e', 'remount-ro']
+MKFS = ['mkfs.ext4', '-q', '-m', '0', '-E', 'nodiscard', '-e', 'remount-ro']  # -m 0: no root reserve on a data volume
 # Fail fast instead of hanging dockerd when Ceph is unreachable.
 CEPH = [
     '--id',
