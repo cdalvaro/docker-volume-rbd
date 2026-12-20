@@ -58,6 +58,11 @@ Every image is mapped with krbd `-o exclusive`, so the guarantee comes from the 
 - **One writer per volume.** Use `replicas: 1` and the default `stop-first` update order. With `start-first`,
   two containers on the same node would write to the volume at once; on different nodes, the second one would
   not start.
+- **Mount with `nocopy`.** Without it, an update that moves the task to another node fails once. While preparing
+  the new task, Docker mounts the volume to copy the image's files into it, but the old node still holds the lock:
+  the map fails with EROFS, Swarm retries the task, and with the default `failure_action` the update pauses. With
+  `nocopy`, the volume is only mounted when the container starts, after the old task has stopped. Nothing is lost:
+  Docker only copies into an empty volume, and `lost+found` means a new volume never is.
 - **No online resize and no snapshots.** `rbd resize` and RBD snapshots are refused while a volume is mounted,
   because the exclusive holder never releases the lock. Grow a volume with the service stopped (see
   [Operations](#operations)).
@@ -142,7 +147,11 @@ services:
     deploy:
       replicas: 1            # one writer
     volumes:
-      - data:/data
+      - type: volume
+        source: data
+        target: /data
+        volume:
+          nocopy: true       # mount only when the container starts (see Limitations)
 volumes:
   data:
     driver: rbd
@@ -150,7 +159,8 @@ volumes:
       size: 10G
 ```
 
-Or by hand: `docker volume create -d rbd -o size=10G data`.
+Or by hand: `docker volume create -d rbd -o size=10G data`. With `docker service create`, add
+`volume-nocopy=true` to `--mount`.
 
 ## Operations
 

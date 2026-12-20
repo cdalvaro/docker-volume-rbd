@@ -59,6 +59,12 @@ Cada imagen se mapea con krbd `-o exclusive`, así que la garantía viene del ke
 - **Un solo escritor por volumen.** Usa `replicas: 1` y el orden de actualización por defecto, `stop-first`. Con
   `start-first`, dos contenedores en el mismo nodo escribirían a la vez en el volumen; en nodos distintos, el
   segundo no arrancaría.
+- **Monta con `nocopy`.** Sin él, una actualización que cambia la tarea de nodo falla una vez. Al preparar la
+  tarea nueva, Docker monta el volumen para copiarle los ficheros de la imagen, pero el nodo viejo aún tiene el
+  bloqueo: el mapeo falla con EROFS, Swarm reintenta la tarea y, con el `failure_action` por defecto, la
+  actualización queda en pausa. Con `nocopy`, el volumen solo se monta al arrancar el contenedor, cuando la tarea
+  vieja ya ha parado. No se pierde nada: Docker solo copia en un volumen vacío, y por `lost+found` uno nuevo nunca
+  lo está.
 - **Sin ampliación en caliente ni snapshots.** `rbd resize` y los snapshots de RBD se rechazan mientras el volumen
   está montado, porque el titular exclusivo nunca suelta el bloqueo. Para ampliar un volumen hay que parar el
   servicio (ver [Operaciones](#operaciones)).
@@ -149,7 +155,11 @@ services:
     deploy:
       replicas: 1            # un solo escritor
     volumes:
-      - data:/data
+      - type: volume
+        source: data
+        target: /data
+        volume:
+          nocopy: true       # montar solo al arrancar el contenedor (ver Limitaciones)
 volumes:
   data:
     driver: rbd
@@ -157,7 +167,8 @@ volumes:
       size: 10G
 ```
 
-O a mano: `docker volume create -d rbd -o size=10G data`.
+O a mano: `docker volume create -d rbd -o size=10G data`. Con `docker service create`, añade
+`volume-nocopy=true` a `--mount`.
 
 ## Operaciones
 
