@@ -134,8 +134,12 @@ escribe.
 
 Los volúmenes se formatean sin la reserva del 5 % para root que ext4 deja por defecto (`mkfs.ext4 -m 0`), así que el
 servicio dispone de todo lo que tiene el sistema de ficheros. Los metadatos y el journal de ext4 siguen ocupando
-entre un 2 y un 5 % de `size`, más en volúmenes pequeños: un volumen de 10G ofrece 9,7G. Se montan con
-`noatime,discard`, así que lo que se borra devuelve su espacio a Ceph.
+entre un 2 y un 5 % de `size`, más en volúmenes pequeños: un volumen de 10G ofrece 9,7G. Los volúmenes creados con
+una versión candidata conservan la reserva. Para quitarla sin desmontar, ejecuta
+`tune2fs -m 0 "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volumen>)"` en el nodo que
+tiene el volumen montado.
+
+Los volúmenes se montan con `noatime,discard`, así que lo que se borra devuelve su espacio a Ceph.
 
 ## Uso
 
@@ -161,11 +165,11 @@ O a mano: `docker volume create -d rbd -o size=10G data`.
   conozca alguno de sus volúmenes, montado o no. Vacía antes el nodo (*drain*) y después ejecuta
   `docker plugin disable -f rbd`, `docker plugin upgrade --grant-all-permissions rbd <nueva referencia>` y
   `docker plugin enable rbd`, y vuelve a activar el nodo. De uno en uno.
-- **Ampliar un volumen:** para el servicio (`docker service scale <servicio>=0`) hasta que `rbd showmapped` deje de
-  mostrar el volumen en todos los nodos, ejecuta
-  `rbd resize --pool <pool> --namespace <namespace> --image <volumen> --size <nuevo tamaño>`, arranca de nuevo el
-  servicio y, en el nodo donde corra, amplía ext4 en caliente con
-  `resize2fs $(rbd showmapped | awk '/<volumen>/ {print $NF}')`.
+- **Ampliar un volumen:** para el servicio (`docker service scale <servicio>=0`) y espera a que
+  `rbd status <pool>/<namespace>/<volumen>` no muestre ningún *watcher*. Después, desde cualquier máquina con acceso
+  de administrador a Ceph, ejecuta `rbd resize --pool <pool> --namespace <namespace> --image <volumen> --size <nuevo tamaño>`.
+  Arranca de nuevo el servicio y, en el nodo donde corra, amplía ext4 en caliente con
+  `resize2fs "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volumen>)"`.
 - **Vaciar la papelera:** nada borra los volúmenes eliminados al pasar sus 7 días. Ejecuta
   `rbd trash purge --pool rbd --namespace docker` o prográmalo
   (`rbd trash purge schedule add --pool rbd --namespace docker 1d`).

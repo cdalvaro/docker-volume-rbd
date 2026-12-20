@@ -128,7 +128,11 @@ Any other option is rejected. Images are thin, so a generous `size` costs nothin
 
 Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so the service gets everything the
 filesystem has. ext4's own metadata and journal still take 2 to 5 % of `size`, more on small volumes: a 10G
-volume offers 9.7G. They are mounted with `noatime,discard`, so deleted files return their space to Ceph.
+volume offers 9.7G. Volumes created by a release candidate keep the reserve. To remove it without unmounting, run
+`tune2fs -m 0 "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volume>)"` on the node that has
+the volume mounted.
+
+Volumes are mounted with `noatime,discard`, so deleted files return their space to Ceph.
 
 ## Use
 
@@ -154,10 +158,11 @@ Or by hand: `docker volume create -d rbd -o size=10G data`.
   any of its volumes, mounted or not. Drain the node first, then run `docker plugin disable -f rbd`,
   `docker plugin upgrade --grant-all-permissions rbd <new reference>` and `docker plugin enable rbd`, and set the
   node active again. One node at a time.
-- **Grow a volume:** stop the service (`docker service scale <service>=0`) until `rbd showmapped` no longer lists
-  the volume on any node, run `rbd resize --pool <pool> --namespace <namespace> --image <volume> --size <new size>`,
-  start the service again, and on the node where it runs, grow ext4 online with
-  `resize2fs $(rbd showmapped | awk '/<volume>/ {print $NF}')`.
+- **Grow a volume:** stop the service (`docker service scale <service>=0`) and wait until
+  `rbd status <pool>/<namespace>/<volume>` shows no watchers. Then, from any machine with Ceph admin access, run
+  `rbd resize --pool <pool> --namespace <namespace> --image <volume> --size <new size>`. Start the service again
+  and, on the node where it runs, grow ext4 online with
+  `resize2fs "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volume>)"`.
 - **Empty the trash:** nothing deletes removed volumes after their 7 days. Run
   `rbd trash purge --pool rbd --namespace docker` or schedule it
   (`rbd trash purge schedule add --pool rbd --namespace docker 1d`).
