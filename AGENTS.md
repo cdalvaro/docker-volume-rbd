@@ -13,6 +13,9 @@ one node at a time.
 - `test_rbd_volume.py`: the hermetic test.
 - `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `vX.Y.Z` tags publish
   per-architecture plugins to GHCR.
+- `README.md` and `README.es.md`: the user documentation, in English and Spanish.
+- `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, and its own README in both languages).
+- `social/`: the README banner, in light and dark variants.
 
 ## Invariants: do not break these
 
@@ -52,6 +55,10 @@ one node at a time.
 - The public interface is the volume option `size` and the settings `RBD_USER`, `RBD_POOL`,
   `RBD_NAMESPACE` and `ceph.source`. Changing it is a major version.
 - Never commit keyrings, `ceph.conf` from a real cluster, or tokens.
+- User documentation exists in English and Spanish (`README.md`/`README.es.md`, `benchmark/README.md`/
+  `benchmark/README.es.md`). Change both languages in the same pull request. This file stays in English only.
+- Benchmark numbers come from a real run: never edit them by hand. Rerun it and replace the raw results file,
+  then regenerate the tables with `benchmark/aggregate.py`.
 
 ## Testing
 
