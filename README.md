@@ -85,6 +85,8 @@ volumes:
 
 Or by hand: `docker volume create -d rbd -o size=10G data`.
 
+Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so all of `size` is usable.
+
 ## Operations
 
 - **Upgrade the plugin:** Docker only upgrades a disabled plugin, and refuses to disable it while the node knows
