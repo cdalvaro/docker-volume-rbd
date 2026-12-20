@@ -85,7 +85,10 @@ volumes:
 
 Or by hand: `docker volume create -d rbd -o size=10G data`.
 
-Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so all of `size` is usable.
+Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so the service gets everything the
+filesystem has. ext4's own metadata and journal still take 2 to 5 % of `size`, more on small volumes: a 10G
+volume offers 9.7G. Volumes created by a release candidate keep the reserve: `tune2fs -m 0 /dev/rbdN` on the node
+that has the volume mounted removes it without unmounting (`rbd showmapped` gives the device).
 
 ## Operations
 
