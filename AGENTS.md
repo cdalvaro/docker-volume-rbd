@@ -56,6 +56,7 @@ one node at a time.
 ## Testing
 
 - Always run `python3 -I test_rbd_volume.py` (no root, no Ceph, about 10 s). It must print `ok`.
+- Always run `pre-commit run --all-files` (ruff, ruff format, pyright and file hygiene). CI runs the same hooks.
 - A live test needs a test pool or namespace that holds no real data. Record the host's
   `wc -l /proc/1/mountinfo` before and after every plugin enable, disable, restart or kill, and stop if it
   grows. Remove test volumes, plugins and blocklist entries afterwards.

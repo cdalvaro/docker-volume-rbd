@@ -150,6 +150,9 @@ no `latest` tag: pin a version.
 `blkid` and `mount` binaries. The fake `rbd device map` refuses an image already mapped elsewhere, as
 `-o exclusive` does.
 
+`pre-commit run --all-files` runs ruff (lint and format), pyright and the file hygiene hooks, the same checks as
+CI. `pre-commit install` runs them on every commit.
+
 Live tests belong on a test namespace. Gate every plugin enable, disable, restart or kill on the host's mount
 count (`wc -l /proc/1/mountinfo`): it must not grow. A recursive or shared bind of `/sys` in `config.json` once
 multiplied the host's mounts on every enable.
