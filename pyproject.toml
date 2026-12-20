@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"  # the plugin rootfs is Ubuntu 24.04
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pyright]
+pythonVersion = "3.12"
