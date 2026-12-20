@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Docker volume plugin for Ceph RBD: one node mounts a volume at a time.
 
 Safety comes from the kernel, not from this process: every image is mapped with
@@ -62,7 +61,9 @@ def log(*msg):
 def run(args, deadline, ok=(0,), label=None):
     label = label or ' '.join(args[:3])
     try:
-        p = subprocess.run(args, capture_output=True, text=True, timeout=max(1, deadline - time.monotonic()))
+        p = subprocess.run(
+            args, capture_output=True, text=True, timeout=max(1, deadline - time.monotonic()), check=False
+        )
     except subprocess.TimeoutExpired:
         raise Error(f'{label}: timed out') from None
     if p.returncode not in ok:
@@ -156,7 +157,7 @@ def create(name, opts):
         failure = None
         try:
             run([*MKFS, map_image(name, dl)], dl)
-        except Exception as e:
+        except Exception as e:  # whatever failed, the unmap below must still run  # noqa: BLE001
             failure = e
         try:
             unmap(name, deadline())  # also when map timed out after the kernel created the device
@@ -199,7 +200,7 @@ def mount(name, mount_id):
         except Exception:
             try:
                 release(name, deadline())  # also unmounts: a mount(2) that timed out may still have completed
-            except Exception as e:  # OSError too: fork/exec fails on the loaded node where the timeout happened
+            except Exception as e:  # OSError too: fork/exec fails on a loaded node  # noqa: BLE001
                 log(f'{name}: cleanup failed: {e}')
                 state[name] = []  # still mapped: the next Mount adopts or releases it, and so does the janitor
                 save()
@@ -281,7 +282,7 @@ def sweep():
             if ids is not None and not (ids and ismount(mountpoint(name))):  # nobody recorded, or not mounted here
                 release(name, deadline())  # EBUSY while a container still has it open: try again next time
                 log(f'{name}: released, no container was using it')
-        except Exception as e:
+        except Exception as e:  # the janitor survives anything and tries again next round  # noqa: BLE001
             if name not in unreleased:
                 unreleased.add(name)
                 log(f'{name}: not released yet: {e}')
@@ -324,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
             body = self.rfile.read(int(self.headers.get('Content-Length') or 0))
             req = json.loads(body or b'{}') or {}
             resp = ROUTES[self.path](req)
-        except Exception as e:
+        except Exception as e:  # dockerd always gets an answer  # noqa: BLE001
             log(f'{self.path}: {e!r}')
             resp = {'Err': str(e) or repr(e)}
         data = json.dumps(resp).encode()
@@ -343,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
                 except Error as e:
                     log(f'{req["Name"]}: could not undo the mount: {e}')  # sweep() keeps trying
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
 

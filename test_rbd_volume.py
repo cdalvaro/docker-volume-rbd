@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 FAKE = r"""#!/usr/bin/env python3
 import json, os, sys, time
@@ -85,38 +86,39 @@ os.environ['FAKE_DB'] = DB = os.path.join(tmp, 'db.json')
 
 
 def db(update=None):
-    d = json.load(open(DB))
+    d = json.loads(Path(DB).read_text())
     if update:
         update(d)
-        json.dump(d, open(DB + '.new', 'w'))
+        Path(DB + '.new').write_text(json.dumps(d))
         os.replace(DB + '.new', DB)
     return d
 
 
 # One stray mapping that takes 1.5 s to release: the plugin must be listening long before reconcile() is done.
-json.dump(
-    {
-        'images': {},
-        'maps': {'boot': '/dev/rbd9'},
-        'mounts': {},
-        'busy': [],
-        'pins': [],
-        'trash': [],
-        'next': 0,
-        'calls': [],
-        'before': {'unmap': 1.5},
-        'after': {},
-    },
-    open(DB, 'w'),
+Path(DB).write_text(
+    json.dumps(
+        {
+            'images': {},
+            'maps': {'boot': '/dev/rbd9'},
+            'mounts': {},
+            'busy': [],
+            'pins': [],
+            'trash': [],
+            'next': 0,
+            'calls': [],
+            'before': {'unmap': 1.5},
+            'after': {},
+        }
+    )
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import rbd_volume as p  # noqa: E402
+import rbd_volume as p
 
 # config.json and the code agree, and /dev and /sys are plain private binds: a recursive or shared bind
 # multiplies the host's mounts on every enable.
-cfg = json.load(open(os.path.join(HERE, 'config.json')))
+cfg = json.loads(Path(HERE, 'config.json').read_text())
 binds = {m['destination']: m['options'] for m in cfg['mounts']}
 assert binds['/dev'] == binds['/sys'] == ['bind', 'private'] and binds['/etc/ceph'] == ['bind', 'private', 'ro']
 assert cfg['propagatedmount'] == p.ROOT and cfg['interface']['socket'] == os.path.basename(p.SOCKET)
@@ -198,7 +200,7 @@ assert call('VolumeDriver.Unmount', Name='v1', ID='A') == {} and mp in db()['mou
 assert 'mounted on this node' in err('VolumeDriver.Remove', Name='v1')
 assert call('VolumeDriver.Unmount', Name='v1', ID='B') == {}
 assert db()['mounts'] == {} and db()['maps'] == {} and p.state == {}
-assert json.load(open(p.STATE)) == {}
+assert json.loads(Path(p.STATE).read_text()) == {}
 
 # docker cp on a running container repeats the container's mount ID, and dockerd unmounts once per Mount
 assert call('VolumeDriver.Mount', Name='v1', ID='H') == {'Mountpoint': mp}
@@ -349,7 +351,7 @@ assert 'busy' in err('VolumeDriver.Unmount', Name='v1', ID='P')
 p.sweep()
 assert 'v1' in db()['maps']
 # the dropped ID is saved at once: a plugin restart before sweep() must not bring it back
-assert json.load(open(p.STATE)).get('v1') == []
+assert json.loads(Path(p.STATE).read_text()).get('v1') == []
 p.state.clear()
 p.reconcile()
 assert p.state == {'v1': []}
