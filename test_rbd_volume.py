@@ -4,6 +4,7 @@ The fake `rbd device map` refuses an image that is already mapped anywhere (what
 `-o exclusive` does), so double mounts show up as failures here.
 Run: python3 -I test_rbd_volume.py
 """
+
 import http.client
 import json
 import os
@@ -13,7 +14,7 @@ import tempfile
 import threading
 import time
 
-FAKE = r'''#!/usr/bin/env python3
+FAKE = r"""#!/usr/bin/env python3
 import json, os, sys, time
 db_path = os.environ['FAKE_DB']
 tool, a = os.path.basename(sys.argv[0]), sys.argv[1:]
@@ -69,7 +70,7 @@ if tool == 'umount':
     if a[-1] in db['busy']: done(32, err='target is busy')
     del db['mounts'][a[-1]]; done()
 done(99, err='fake: unhandled')
-'''
+"""
 
 tmp = tempfile.mkdtemp()
 bindir = os.path.join(tmp, 'bin')
@@ -93,8 +94,21 @@ def db(update=None):
 
 
 # One stray mapping that takes 1.5 s to release: the plugin must be listening long before reconcile() is done.
-json.dump({'images': {}, 'maps': {'boot': '/dev/rbd9'}, 'mounts': {}, 'busy': [], 'pins': [], 'trash': [], 'next': 0,
-           'calls': [], 'before': {'unmap': 1.5}, 'after': {}}, open(DB, 'w'))
+json.dump(
+    {
+        'images': {},
+        'maps': {'boot': '/dev/rbd9'},
+        'mounts': {},
+        'busy': [],
+        'pins': [],
+        'trash': [],
+        'next': 0,
+        'calls': [],
+        'before': {'unmap': 1.5},
+        'after': {},
+    },
+    open(DB, 'w'),
+)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -106,11 +120,18 @@ cfg = json.load(open(os.path.join(HERE, 'config.json')))
 binds = {m['destination']: m['options'] for m in cfg['mounts']}
 assert binds['/dev'] == binds['/sys'] == ['bind', 'private'] and binds['/etc/ceph'] == ['bind', 'private', 'ro']
 assert cfg['propagatedmount'] == p.ROOT and cfg['interface']['socket'] == os.path.basename(p.SOCKET)
-assert cfg['network'] == {'type': 'host'} and cfg['linux'] == {'capabilities': ['CAP_SYS_ADMIN'], 'allowAllDevices': True}
+assert cfg['network'] == {'type': 'host'} and cfg['linux'] == {
+    'capabilities': ['CAP_SYS_ADMIN'],
+    'allowAllDevices': True,
+}
 assert {e['name'] for e in cfg['env']} == {'RBD_USER', 'RBD_POOL', 'RBD_NAMESPACE'}
 assert p.DEADLINE < 28, 'dockerd waits 30 s for a plugin enabled with `docker plugin enable`'
 
-p.ROOT, p.STATE, p.SOCKET = os.path.join(tmp, 'volumes'), os.path.join(tmp, 'state', 'm.json'), os.path.join(tmp, 's.sock')
+p.ROOT, p.STATE, p.SOCKET = (
+    os.path.join(tmp, 'volumes'),
+    os.path.join(tmp, 'state', 'm.json'),
+    os.path.join(tmp, 's.sock'),
+)
 p.ismount = lambda path: path in db()['mounts']
 t0 = time.monotonic()
 threading.Thread(target=p.main, daemon=True).start()
@@ -138,7 +159,7 @@ def err(method, **req):
 
 
 def n_calls(*prefix):
-    return sum(1 for c in db()['calls'] if c[:len(prefix)] == list(prefix))
+    return sum(1 for c in db()['calls'] if c[: len(prefix)] == list(prefix))
 
 
 mp = os.path.join(p.ROOT, 'v1')
@@ -227,8 +248,10 @@ db(lambda d: d['images'].pop('race1'))
 real_unmap = p.unmap
 db(lambda d: d['images'].update(race3='ext4'))
 for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate memory')):
+
     def broken_unmap(name, dl, failure=failure):
         raise failure
+
     p.unmap = broken_unmap
     try:
         err('VolumeDriver.Mount', Name='race3', ID='S')
@@ -242,8 +265,10 @@ db(lambda d: d['images'].pop('race3'))
 # the same for Create: the mapping (and its lock) is recorded for sweep(), and the formatted image stays, so a
 # retried Create finds it
 for failure in (p.Error('rbd device unmap: busy'), OSError(12, 'Cannot allocate memory')):
+
     def broken_unmap(name, dl, failure=failure):
         raise failure
+
     p.unmap = broken_unmap
     try:
         err('VolumeDriver.Create', Name='c1')
@@ -334,7 +359,9 @@ assert db()['maps'] == {} and p.state == {}
 call('VolumeDriver.Mount', Name='v1', ID='Q')
 p.sweep()
 assert mp in db()['mounts'] and p.state == {'v1': ['Q']}
-db(lambda d: d['pins'].append(d['maps']['v1']) or d['mounts'].clear())  # `plugin disable -f`: host mounts gone, container alive
+db(
+    lambda d: d['pins'].append(d['maps']['v1']) or d['mounts'].clear()
+)  # `plugin disable -f`: host mounts gone, container alive
 p.sweep()
 assert 'v1' in db()['maps'] and p.state == {'v1': ['Q']}
 db(lambda d: d['pins'].clear())  # dockerd restarted and killed the container: no Unmount follows
@@ -353,7 +380,12 @@ assert call('VolumeDriver.Unmount', Name='v1', ID='U') == {} and p.state == {}
 assert 'v1' not in p.unreleased
 
 # restart: stray mappings are released, live mounts are kept
-db(lambda d: d['maps'].update(stray='/dev/rbd90', live='/dev/rbd91') or d['mounts'].update({os.path.join(p.ROOT, 'live'): '/dev/rbd91'}))
+db(
+    lambda d: (
+        d['maps'].update(stray='/dev/rbd90', live='/dev/rbd91')
+        or d['mounts'].update({os.path.join(p.ROOT, 'live'): '/dev/rbd91'})
+    )
+)
 p.state.clear()
 p.reconcile()
 assert p.state == {'live': []} and 'stray' not in db()['maps']
@@ -371,7 +403,20 @@ assert 'no such volume' in err('VolumeDriver.Get', Name='v1')
 calls = db()['calls']
 maps = [c for c in calls if c[-4:-2] == ['map', '-o']]
 assert maps and all({'exclusive', 'noudev', 'lock_timeout=15'} <= set(c[-2].split(',')) for c in maps)
-assert all(c[1:9] == ['--id', 'docker-rbd', '--client-mount-timeout', '10', '--rados-mon-op-timeout', '10',
-                      '--rados-osd-op-timeout', '10'] for c in calls if c[0] == 'rbd')
+assert all(
+    c[1:9]
+    == [
+        '--id',
+        'docker-rbd',
+        '--client-mount-timeout',
+        '10',
+        '--rados-mon-op-timeout',
+        '10',
+        '--rados-osd-op-timeout',
+        '10',
+    ]
+    for c in calls
+    if c[0] == 'rbd'
+)
 assert all(c[-5:-1] == ['trash', 'mv', '--expires-at', '7 days'] for c in calls if 'trash' in c)
 print('ok')

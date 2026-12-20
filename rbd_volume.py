@@ -7,6 +7,7 @@ with EROFS) and a dead holder is blocklisted (fenced) before the new node takes
 it. Anything this plugin gets wrong fails closed: the volume stays unavailable,
 never mounted twice.
 """
+
 import contextlib
 import json
 import os
@@ -30,8 +31,16 @@ JANITOR = 60  # seconds between attempts to release what dockerd will never ask 
 VALID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
 MKFS = ['mkfs.ext4', '-q', '-E', 'nodiscard', '-e', 'remount-ro']
 # Fail fast instead of hanging dockerd when Ceph is unreachable.
-CEPH = ['--id', os.environ.get('RBD_USER', 'docker-rbd'), '--client-mount-timeout', '10',
-        '--rados-mon-op-timeout', '10', '--rados-osd-op-timeout', '10']
+CEPH = [
+    '--id',
+    os.environ.get('RBD_USER', 'docker-rbd'),
+    '--client-mount-timeout',
+    '10',
+    '--rados-mon-op-timeout',
+    '10',
+    '--rados-osd-op-timeout',
+    '10',
+]
 # lock_timeout < DEADLINE: a dead holder's watch takes ~30 s to expire, so the
 # first attempts fail cleanly and Swarm's task retry gets the volume.
 MAP_OPTS = 'exclusive,noudev,lock_timeout=15,mount_timeout=10'
@@ -53,8 +62,7 @@ def log(*msg):
 def run(args, deadline, ok=(0,), label=None):
     label = label or ' '.join(args[:3])
     try:
-        p = subprocess.run(args, capture_output=True, text=True,
-                           timeout=max(1, deadline - time.monotonic()))
+        p = subprocess.run(args, capture_output=True, text=True, timeout=max(1, deadline - time.monotonic()))
     except subprocess.TimeoutExpired:
         raise Error(f'{label}: timed out') from None
     if p.returncode not in ok:
