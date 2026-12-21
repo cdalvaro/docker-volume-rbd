@@ -14,6 +14,8 @@ one node at a time.
 - `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `vX.Y.Z` tags publish
   per-architecture plugins to GHCR.
 - `README.md` and `README.es.md`: the user documentation, in English and Spanish.
+- `docs/adr/`: architecture decision records (Context, Decision, Alternatives considered, Consequences), English
+  only. Status is `proposed`, `accepted` or `superseded by ADR NNNN`.
 - `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, charts, and its own README in both languages).
 - `social/`: the README banner, in light and dark variants, and the repository's social preview card
   (`social-card.svg`, rendered to the 1280×640 `social-card.png` that is uploaded in the repository settings).
@@ -52,6 +54,8 @@ one node at a time.
 ## Change rules
 
 - Keep it one file and stdlib only. Boring code with comments that say *why*.
+- A change that reverses a decision in `docs/adr/` needs a new ADR that supersedes it. Never rewrite an accepted
+  one; only its status line changes.
 - Bug fix: first add a check to `test_rbd_volume.py` that fails on the current code, then fix it.
 - The public interface is the volume option `size` and the settings `RBD_USER`, `RBD_POOL`,
   `RBD_NAMESPACE` and `ceph.source`. Changing it is a major version.

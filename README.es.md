@@ -231,6 +231,9 @@ Las issues y las pull requests son bienvenidas. Antes de abrir una:
 
 - Lee [AGENTS.md](AGENTS.md), en inglés: recoge los invariantes que impiden que dos nodos monten el mismo sistema de
   ficheros. También valen para las personas.
+- Antes de proponer otro diseño, lee los [registros de decisiones de arquitectura](docs/adr/), en inglés: por qué
+  un plugin propio y no Ceph-CSI, por qué el cliente del kernel y no librbd, y por qué el comando `rbd` y no la
+  librería de Python.
 - Ejecuta `python3 -I test_rbd_volume.py` (sin root ni Ceph, unos 10 s). Prueba el plugin a través de su socket Unix
   real con binarios falsos de `rbd`, `mkfs`, `blkid` y `mount`, y tiene que imprimir `ok`. Cada corrección de un
   fallo empieza con una comprobación allí que falle con el código actual.

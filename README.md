@@ -222,6 +222,9 @@ Issues and pull requests are welcome. Before you open one:
 
 - Read [AGENTS.md](AGENTS.md): it lists the invariants that keep two nodes from mounting one filesystem. They
   apply to people too.
+- Before proposing a different design, read the [architecture decision records](docs/adr/): why a dedicated
+  plugin instead of Ceph-CSI, why the kernel client instead of librbd, and why the `rbd` command instead of the
+  Python bindings.
 - Run `python3 -I test_rbd_volume.py` (no root, no Ceph, about 10 s). It exercises the plugin over its real Unix
   socket with fake `rbd`, `mkfs`, `blkid` and `mount` binaries, and must print `ok`. A bug fix starts with a check
   there that fails on the current code.
