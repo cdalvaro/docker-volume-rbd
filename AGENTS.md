@@ -75,5 +75,10 @@ one node at a time.
 
 ## Releases
 
-Semantic versioning. Push a `vX.Y.Z` tag (or `vX.Y.Z-rc.N`) and CI builds and pushes
+Semantic versioning. Changes to the public interface (above) are a major version. A new Ceph client
+(`CEPH_VERSION`) is a patch for a Ceph point release and a minor for a new Ceph major, unless it stops working
+with a Ceph release we supported, which is a major. A release that combines several changes takes the largest
+bump. The release notes name the Ceph client version.
+
+Push a `vX.Y.Z` tag (or `vX.Y.Z-rc.N`) and CI builds and pushes
 `ghcr.io/<owner>/docker-volume-rbd:X.Y.Z-amd64` and `-arm64`. There is no `latest` tag: users pin a version.
