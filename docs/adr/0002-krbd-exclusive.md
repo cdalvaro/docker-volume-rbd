@@ -5,7 +5,7 @@
 ## Context
 
 A volume must never be mounted by two nodes at once, also when a node dies or loses the network. Mounted volumes
-must also survive the plugin crashing, restarting or being upgraded.
+must also survive the plugin crashing or restarting.
 
 Docker needs a block device to mount ext4. There are two ways to get one from an RBD image:
 
@@ -22,11 +22,11 @@ node's map fails with `EROFS`. A dead holder is blocklisted and its lock broken 
 **librbd through rbd-nbd.**
 
 - **A plugin restart would break every mounted volume.** The `rbd-nbd` processes would live inside the plugin.
-  Restarting or upgrading it kills them all, and every container on the node gets I/O errors (Ceph-CSI,
+  A crash or a restart kills them all, and every container on the node gets I/O errors (Ceph-CSI,
   [rbd-volume-healer.md](https://github.com/ceph/ceph-csi/blob/devel/docs/design/proposals/rbd-volume-healer.md)).
   Ceph-CSI's remedy, the volume healer, rebuilds the mappings from Kubernetes `VolumeAttachment` objects, which do
-  not exist in Docker. With krbd the mapping belongs to the kernel: dockerd restarts a crashed plugin without
-  unmounting anything, and mounted volumes keep working.
+  not exist in Docker. With krbd the mapping belongs to the kernel: when the plugin crashes or restarts,
+  mounted volumes keep working.
 - **Ceph-CSI marks rbd-nbd as Alpha**, not recommended for production
   ([rbd-nbd.md](https://github.com/ceph/ceph-csi/blob/devel/docs/design/proposals/rbd-nbd.md)).
 - **The kernel client is not missing anything we need.** Kernels in current distributions (tested on 6.12) map

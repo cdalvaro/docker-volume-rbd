@@ -11,8 +11,7 @@
 
 > [!NOTE]
 > Este plugin se ha desarrollado con Claude Opus 5.5 y revisado con Claude Fable 5.2 en Claude Code, bajo dirección
-> y revisión humanas. Se ha probado a fondo en producción durante varias semanas.
-<!-- TODO antes de la 1.0.0: desde cuándo, en qué clúster y con qué servicios. -->
+> y revisión humanas. Se ha probado a fondo en producción.
 
 Un plugin de volúmenes de Docker para Ceph RBD, pensado para Swarm. Un volumen sigue a su tarea de un nodo a otro y
 **nunca lo montan dos nodos a la vez**: eso lo garantiza el kernel de Linux, no este proceso. El plugin es un único
@@ -141,7 +140,7 @@ escribe.
 Los volúmenes se formatean sin la reserva del 5 % para root que ext4 deja por defecto (`mkfs.ext4 -m 0`), así que el
 servicio dispone de todo lo que tiene el sistema de ficheros. Los metadatos y el journal de ext4 siguen ocupando
 entre un 2 y un 5 % de `size`, más en volúmenes pequeños: un volumen de 10G ofrece 9,7G. Los volúmenes creados con
-una versión candidata conservan la reserva. Para quitarla sin desmontar, ejecuta
+la 1.0.0-rc.1 o la rc.2 conservan la reserva. Para quitarla sin desmontar, ejecuta
 `tune2fs -m 0 "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volumen>)"` en el nodo que
 tiene el volumen montado.
 
@@ -252,8 +251,9 @@ El rootfs es `ubuntu:24.04` con el cliente oficial de Ceph (argumento de compila
 
 ```sh
 docker build -t rbd-rootfs .
-mkdir -p build/rootfs && docker export "$(docker create rbd-rootfs true)" | tar -x -C build/rootfs
-cp config.json build/ && docker plugin create docker-volume-rbd build
+mkdir -p build/rootfs
+docker export "$(docker create rbd-rootfs true)" | sudo tar -x -C build/rootfs   # con sudo, root sigue de dueño
+cp config.json build/ && sudo docker plugin create docker-volume-rbd build
 ```
 
 Las versiones las compila `.github/workflows/release.yml`: una etiqueta `vX.Y.Z` sube `X.Y.Z-<arquitectura>` a GHCR.

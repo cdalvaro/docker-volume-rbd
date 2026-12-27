@@ -11,8 +11,7 @@
 
 > [!NOTE]
 > This plugin was developed with Claude Opus 5.5 and reviewed with Claude Fable 5.2 in Claude Code, under human
-> direction and review. It has been tested extensively in production for several weeks.
-<!-- TODO before 1.0.0: since when, on which cluster and with which services. -->
+> direction and review. It has been tested extensively in production.
 
 A Docker volume plugin for Ceph RBD, built for Swarm. A volume follows its task from node to node and is **never
 mounted by two nodes at once**: the Linux kernel enforces that, not this process. The plugin is a single Python
@@ -133,7 +132,7 @@ Any other option is rejected. Images are thin, so a generous `size` costs nothin
 
 Volumes are formatted without ext4's 5 % root reserve (`mkfs.ext4 -m 0`), so the service gets everything the
 filesystem has. ext4's own metadata and journal still take 2 to 5 % of `size`, more on small volumes: a 10G
-volume offers 9.7G. Volumes created by a release candidate keep the reserve. To remove it without unmounting, run
+volume offers 9.7G. Volumes created by 1.0.0-rc.1 or rc.2 keep the reserve. To remove it without unmounting, run
 `tune2fs -m 0 "$(findmnt -no SOURCE /var/lib/docker/plugins/<id>/propagated-mount/<volume>)"` on the node that has
 the volume mounted.
 
@@ -241,8 +240,9 @@ The rootfs is `ubuntu:24.04` with the official Ceph client (`CEPH_VERSION` build
 
 ```sh
 docker build -t rbd-rootfs .
-mkdir -p build/rootfs && docker export "$(docker create rbd-rootfs true)" | tar -x -C build/rootfs
-cp config.json build/ && docker plugin create docker-volume-rbd build
+mkdir -p build/rootfs
+docker export "$(docker create rbd-rootfs true)" | sudo tar -x -C build/rootfs   # sudo keeps root as the owner
+cp config.json build/ && sudo docker plugin create docker-volume-rbd build
 ```
 
 Releases are built by `.github/workflows/release.yml`: a `vX.Y.Z` tag pushes `X.Y.Z-<arch>` to GHCR.
