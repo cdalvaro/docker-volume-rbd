@@ -13,6 +13,12 @@ one node at a time.
 - `test_rbd_volume.py`: the hermetic test.
 - `.github/workflows/release.yml`: tests on pushes to `main` and on pull requests; `vX.Y.Z` tags publish
   per-architecture plugins to GHCR.
+- `README.md` and `README.es.md`: the user documentation, in English and Spanish.
+- `docs/adr/`: architecture decision records (Context, Decision, Alternatives considered, Consequences), English
+  only. Status is `proposed`, `accepted` or `superseded by ADR NNNN`.
+- `benchmark/`: the CephFS versus RBD benchmark (scripts, raw results, charts, and its own README in both languages).
+- `social/`: the README banner, in light and dark variants, and the repository's social preview card
+  (`social-card.svg`, rendered to the 1280×640 `social-card.png` that is uploaded in the repository settings).
 
 ## Invariants: do not break these
 
@@ -48,10 +54,16 @@ one node at a time.
 ## Change rules
 
 - Keep it one file and stdlib only. Boring code with comments that say *why*.
+- A change that reverses a decision in `docs/adr/` needs a new ADR that supersedes it. Never rewrite an accepted
+  one; only its status line changes.
 - Bug fix: first add a check to `test_rbd_volume.py` that fails on the current code, then fix it.
 - The public interface is the volume option `size` and the settings `RBD_USER`, `RBD_POOL`,
   `RBD_NAMESPACE` and `ceph.source`. Changing it is a major version.
 - Never commit keyrings, `ceph.conf` from a real cluster, or tokens.
+- User documentation exists in English and Spanish (`README.md`/`README.es.md`, `benchmark/README.md`/
+  `benchmark/README.es.md`). Change both languages in the same pull request. This file stays in English only.
+- Benchmark numbers come from a real run: never edit them by hand. Rerun it and replace the raw results file,
+  then regenerate the tables and the charts (`--charts`) with `benchmark/aggregate.py`.
 
 ## Testing
 
@@ -63,5 +75,10 @@ one node at a time.
 
 ## Releases
 
-Semantic versioning. Push a `vX.Y.Z` tag (or `vX.Y.Z-rc.N`) and CI builds and pushes
+Semantic versioning. Changes to the public interface (above) are a major version. A new Ceph client
+(`CEPH_VERSION`) is a patch for a Ceph point release and a minor for a new Ceph major, unless it stops working
+with a Ceph release we supported, which is a major. A release that combines several changes takes the largest
+bump. The release notes name the Ceph client version.
+
+Push a `vX.Y.Z` tag (or `vX.Y.Z-rc.N`) and CI builds and pushes
 `ghcr.io/<owner>/docker-volume-rbd:X.Y.Z-amd64` and `-arm64`. There is no `latest` tag: users pin a version.
