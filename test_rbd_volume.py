@@ -336,7 +336,7 @@ c.request('POST', '/VolumeDriver.Mount', json.dumps({'Name': 'v1', 'ID': 'O'}))
 c.sock.close()
 n = n_calls('umount')
 t0 = time.monotonic()
-while n_calls('umount') == n or db()['maps']:
+while n_calls('umount') == n or db()['maps'] or p.state:  # state.pop() runs after the unmap, in the plugin's thread
     assert time.monotonic() - t0 < 10, 'the abandoned mount is still there'
     time.sleep(0.1)
 db(lambda d: d['before'].clear())
