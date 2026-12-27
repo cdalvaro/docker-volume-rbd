@@ -48,8 +48,9 @@ rangos no se solapan. Con tres rondas, un rango orienta, pero no es un intervalo
 - **Los metadatos van mucho más rápido en RBD:** crear ficheros es 6 veces más rápido, y borrarlos, entre 10 y 16
   veces. Un sistema de ficheros local hace ese trabajo él solo, mientras que CephFS necesita al MDS para cada
   fichero.
-- **XFS y ext4 son equivalentes.** XFS saca un 8 % en SQLite y ext4 borra ficheros 1,7 veces más rápido; en todo lo
-  demás se solapan. No basta para cambiar el sistema de ficheros del plugin: sigue siendo ext4.
+- **XFS y ext4 son equivalentes.** XFS saca un 8 % en SQLite y ext4 borra ficheros 1,7 veces más rápido; las demás
+  diferencias no llegan al 2 % o se solapan. No basta para cambiar el sistema de ficheros del plugin: sigue siendo
+  ext4.
 - **Btrfs no encaja con esta carga** con sus valores por defecto (copy-on-write, metadatos duplicados y sin
   compresión). Su `fdatasync` tarda 4,4 veces más, SQLite va a un tercio de XFS, y su caudal oscila hasta 2,7 veces
   entre rondas. Solo gana al crear y borrar ficheros.

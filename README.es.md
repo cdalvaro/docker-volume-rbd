@@ -210,8 +210,8 @@ O a mano: `docker volume create -d rbd -o size=10G data`. Con `docker service cr
 ## Rendimiento
 
 En tres nodos pequeños (Intel N100, una OSD en SSD SATA por nodo, réplica 3 y 2,5 GbE), un volumen ext4 de este
-plugin escribe a menos de un 3 % de CephFS y va claramente más rápido donde lo notan los servicios con un único
-escritor. CephFS mantiene ventaja en lectura:
+plugin escribe en secuencial a menos de un 3 % de CephFS y va claramente más rápido donde lo notan los servicios
+con un único escritor. CephFS mantiene ventaja en lectura:
 
 | Mediana de tres rondas | CephFS | Volumen RBD (ext4) |
 |---|---|---|

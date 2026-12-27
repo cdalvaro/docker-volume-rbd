@@ -201,8 +201,8 @@ Or by hand: `docker volume create -d rbd -o size=10G data`. With `docker service
 ## Performance
 
 On three small nodes (Intel N100, one SATA SSD OSD each, replica 3, 2.5 GbE), an ext4 volume from this plugin
-writes within 3 % of CephFS and is clearly faster where single-writer services feel it. CephFS keeps an edge on
-reads:
+writes sequentially within 3 % of CephFS and is clearly faster where single-writer services feel it. CephFS keeps
+an edge on reads:
 
 | Median of three rounds | CephFS | RBD volume (ext4) |
 |---|---|---|

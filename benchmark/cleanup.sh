@@ -15,5 +15,6 @@ for id in $(rbd trash ls --pool "$POOL" --namespace "$NAMESPACE" | awk '$2 == "r
   rbd trash rm --pool "$POOL" --namespace "$NAMESPACE" --force "$id" >/dev/null 2>&1 && echo "purged $id from the trash"
 done
 docker image rm -f alpine:3.21 >/dev/null 2>&1 && echo "alpine removed"
-rm -rf "$BENCH_DIR"
+rm -rf "$BENCH_DIR/data" "$BENCH_DIR/res"   # only what setup.sh created: BENCH_DIR may have existed before
+rmdir "$BENCH_DIR" 2>/dev/null
 echo "mapped: $(rbd showmapped 2>/dev/null | grep -c rbd-bench), host mounts: $(wc -l < /proc/1/mountinfo)"

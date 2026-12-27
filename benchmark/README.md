@@ -46,8 +46,8 @@ confidence interval.
   through the metadata server (MDS).
 - **Metadata is much faster on RBD:** 6 times faster to create files and 10 to 16 times faster to delete them. A
   local filesystem does that work itself, while CephFS needs the MDS for every file.
-- **XFS and ext4 are equivalent.** XFS is 8 % ahead in SQLite and ext4 deletes files 1.7 times faster; everything
-  else overlaps. That is not enough to change the plugin's filesystem: it stays ext4.
+- **XFS and ext4 are equivalent.** XFS is 8 % ahead in SQLite and ext4 deletes files 1.7 times faster; every other
+  difference is under 2 % or overlaps. That is not enough to change the plugin's filesystem: it stays ext4.
 - **Btrfs does not suit this workload** with its defaults (copy-on-write, duplicated metadata, no compression). Its
   `fdatasync` takes 4.4 times longer, SQLite runs at a third of XFS, and its throughput swings by up to 2.7 times
   between rounds. It only wins at creating and deleting files.
