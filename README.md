@@ -101,7 +101,7 @@ Plugins are single-architecture, so each tag carries its architecture (`amd64` o
 version on every node, with the same alias:
 
 ```sh
-docker plugin install --alias rbd --grant-all-permissions ghcr.io/cdalvaro/docker-volume-rbd:1.0.0-amd64
+docker plugin install --alias rbd --grant-all-permissions ghcr.io/cdalvaro/docker-volume-rbd:1.0.1-amd64
 ```
 
 The permissions it asks for (`CAP_SYS_ADMIN`, every device, the host's `/dev` and `/sys`, host networking) make
@@ -236,7 +236,7 @@ Issues and pull requests are welcome. Before you open one:
 
 ### Build
 
-The rootfs is `ubuntu:24.04` with the official Ceph client (`CEPH_VERSION` build argument, default 21.2.1):
+The rootfs is `ubuntu:24.04` with the official Ceph client (`CEPH_VERSION` build argument, default 21.2.2):
 
 ```sh
 docker build -t rbd-rootfs .
